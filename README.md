@@ -1,8 +1,8 @@
 # Daily Email Summary Agent
 
-A Claude AI agent that reads your Outlook emails from the last 24 hours via IMAP, categorizes them, and delivers a formatted summary email every day at 10 AM.
+A Claude AI agent that reads your Gmail emails from the last 24 hours via IMAP, categorizes them, and delivers a formatted summary email every day at 10 AM.
 
-**No Azure AD setup required** — uses IMAP + SMTP directly. **Learning project** covering: Claude API, tool use, agent patterns, email protocols, cloud scheduling.
+**Gmail-based** — uses IMAP + SMTP directly with Gmail's app-specific passwords. **Learning project** covering: Claude API, tool use, agent patterns, email protocols, cloud scheduling.
 
 ## Quick Start
 
@@ -25,11 +25,13 @@ pip install -r requirements.txt
 Edit `.env` and fill in:
 
 ```
-EMAIL_ADDRESS=your.name@epam.com
-EMAIL_PASSWORD=your-outlook-password
-RECIPIENT_EMAIL=your.name@epam.com
+EMAIL_ADDRESS=your.name@gmail.com
+EMAIL_PASSWORD=xxxx xxxx xxxx xxxx
+RECIPIENT_EMAIL=your.name@gmail.com
 ANTHROPIC_API_KEY=sk-ant-v3-...
 ```
+
+**Gmail app-specific password**: Generate at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). If 2FA is disabled, use your regular Gmail password instead. Spaces in the password are automatically handled.
 
 **Security**: `.env` is in `.gitignore` — never commit it.
 
@@ -40,7 +42,7 @@ python test_setup.py          # Verify everything is configured
 python main.py                 # Run the agent once
 ```
 
-Check your Outlook inbox — you should receive a summary email within 60 seconds.
+Check your gmail inbox — you should receive a summary email within 60 seconds.
 
 ### 5. Schedule daily 10 AM execution (Windows Task Scheduler)
 
@@ -62,7 +64,7 @@ schtasks /delete /tn "DailyEmailSummary" /f
 
 ## What the agent does
 
-1. **Fetches emails** from the last 24 hours via IMAP (imap-mail.outlook.com)
+1. **Fetches emails** from the last 24 hours via IMAP (imap.gmail.com)
 2. **Categorizes them** into:
    - PR Reviews
    - Datadog / Monitoring Alerts
@@ -71,7 +73,7 @@ schtasks /delete /tn "DailyEmailSummary" /f
    - FYI / Low Priority
    - Other
 3. **Summarizes** with Claude (using tool use to fetch and categorize)
-4. **Sends a report** email to you via SMTP (smtp.office365.com)
+4. **Sends a report** email to you via SMTP (smtp.gmail.com)
 
 ## Project structure
 
@@ -105,16 +107,17 @@ Edit `config/settings.py` → `EMAIL_FETCH_CONFIG["hours_lookback"]`
 
 ## Troubleshooting
 
-### "IMAP login failed"
-- Verify email and password are correct
-- Make sure you can log in to [outlook.live.com](https://outlook.live.com)
-- IMAP must be enabled in your Outlook settings
-- If using two-factor authentication, you may need an app-specific password
+### "IMAP login failed" or "SMTP authentication failed"
+- Verify `EMAIL_ADDRESS` is your full Gmail address (e.g., `your.email@gmail.com`)
+- Ensure `EMAIL_PASSWORD` is a [Gmail app-specific password](https://myaccount.google.com/apppasswords), not your regular Gmail password
+- If you have 2FA disabled, use your regular Gmail password instead
+- Try removing spaces from the password manually (the code auto-strips them)
+- Verify you can log in to [gmail.com](https://gmail.com) manually
 
 ### "SMTP error while sending email"
-- Verify email and password are correct
-- Check that SMTP is enabled in your Outlook settings
-- Ensure `RECIPIENT_EMAIL` is a valid address
+- Same as IMAP login — verify app password is correct
+- Ensure `RECIPIENT_EMAIL` is a valid Gmail address
+- Check that your Gmail account allows sending emails (not suspended)
 
 ### "Missing or placeholder values"
 - Make sure all 4 variables in `.env` are filled in
